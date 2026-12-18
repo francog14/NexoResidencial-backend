@@ -1,0 +1,51 @@
+name: nexoresidencial
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: nexoresidencial_db
+      MYSQL_USER: nexo_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL","mysqladmin --protocol=tcp --host=127.0.0.1 ping --silent"]
+      interval: 8s
+      retries: 15
+      timeout: 4s
+    restart: unless-stopped
+  backend:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/nexoresidencial_db?connectionTimeZone=America/Santiago&sslMode=REQUIRED
+      DB_USER: nexo_app
+      DB_PASSWORD: ${DB_PASSWORD}
+      BIND_ADDRESS: 0.0.0.0
+      NEXO_ADMIN_EMAIL: ${NEXO_ADMIN_EMAIL:-}
+      NEXO_ADMIN_PASSWORD: ${NEXO_ADMIN_PASSWORD:-}
+      NEXO_URL: ${NEXO_URL:?Falta NEXO_URL}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SPRING_MAIL_HOST: ${SMTP_HOST:-}
+      SPRING_MAIL_PORT: ${SMTP_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SMTP_USER:-}
+      SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    restart: unless-stopped
+  web:
+    build:
+      context: ../NexoResidencial-frontend
+      dockerfile: ../NexoResidencial-backend/deploy/web.Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${TLS_DIR:?Falta TLS_DIR}:/etc/nexo:ro
+    restart: unless-stopped
+volumes:
+  mysql:

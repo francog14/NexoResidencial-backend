@@ -1,0 +1,2640 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NexoResidencial",
+    "version": "1.0.0",
+    "description": "El edificio se obtiene de la membresía elegida. Conserva JSESSIONID y usa el token de GET /auth/csrf en cada POST. Obtén uno nuevo tras cambiar la sesión. Los horarios sin zona corresponden a America/Santiago."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "Sesion": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "Sesion": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID"
+      },
+      "CSRF": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-TOKEN"
+      }
+    },
+    "responses": {
+      "OK": {
+        "description": "Operación completada"
+      },
+      "Lista": {
+        "description": "Registros del contexto actual",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "description": "Datos inválidos, acceso denegado o conflicto",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "NewBuilding": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "direccion": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "plan": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "administrador": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "correo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 180
+          },
+          "clave": {
+            "type": "string",
+            "maxLength": 72
+          }
+        },
+        "required": [
+          "nombre",
+          "direccion",
+          "plan",
+          "administrador",
+          "correo"
+        ]
+      },
+      "License": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "activo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan",
+          "activo"
+        ]
+      },
+      "Rules": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "direccion": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "contacto": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "limiteMin": {
+            "type": "integer"
+          },
+          "avisoMin": {
+            "type": "integer"
+          },
+          "extensionMin": {
+            "type": "integer"
+          },
+          "telefonoVisita": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nombre",
+          "direccion",
+          "limiteMin",
+          "avisoMin",
+          "extensionMin",
+          "telefonoVisita"
+        ]
+      },
+      "Tower": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "nombre"
+        ]
+      },
+      "Unit": {
+        "type": "object",
+        "properties": {
+          "torreId": {
+            "type": "integer"
+          },
+          "numero": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "piso": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "bodega": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "estacionamiento": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "torreId",
+          "numero"
+        ]
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "activo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "activo"
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "correo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 180
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 72
+          }
+        },
+        "required": [
+          "correo",
+          "password"
+        ]
+      },
+      "Select": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "membershipId"
+        ]
+      },
+      "Recover": {
+        "type": "object",
+        "properties": {
+          "correo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 180
+          }
+        },
+        "required": [
+          "correo"
+        ]
+      },
+      "Reset": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 72
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "Resident": {
+        "type": "object",
+        "properties": {
+          "unidadId": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "correo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 180
+          },
+          "telefono": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "relacion": {
+            "type": "string",
+            "enum": [
+              "Propietario",
+              "Arrendatario",
+              "Integrante"
+            ]
+          },
+          "ingreso": {
+            "type": "string",
+            "format": "date"
+          },
+          "autoriza": {
+            "type": "boolean"
+          },
+          "cuenta": {
+            "type": "boolean"
+          },
+          "clave": {
+            "type": "string",
+            "maxLength": 72
+          }
+        },
+        "required": [
+          "unidadId",
+          "nombre",
+          "relacion",
+          "autoriza",
+          "cuenta"
+        ]
+      },
+      "Permission": {
+        "type": "object",
+        "properties": {
+          "autoriza": {
+            "type": "boolean"
+          },
+          "telefono": {
+            "type": "string",
+            "maxLength": 30
+          }
+        },
+        "required": [
+          "autoriza"
+        ]
+      },
+      "Staff": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "correo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 180
+          },
+          "telefono": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "clave": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "CONSERJE"
+            ]
+          }
+        },
+        "required": [
+          "nombre",
+          "correo",
+          "rol"
+        ]
+      },
+      "Contact": {
+        "type": "object",
+        "properties": {
+          "telefono": {
+            "type": "string",
+            "maxLength": 30
+          }
+        }
+      },
+      "Password": {
+        "type": "object",
+        "properties": {
+          "actual": {
+            "type": "string",
+            "maxLength": 72
+          },
+          "nueva": {
+            "type": "string",
+            "maxLength": 72
+          }
+        },
+        "required": [
+          "actual",
+          "nueva"
+        ]
+      },
+      "Pass": {
+        "type": "object",
+        "properties": {
+          "residenteId": {
+            "type": "integer"
+          },
+          "visitante": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "Normal",
+              "Programada",
+              "Frecuente"
+            ]
+          },
+          "desde": {
+            "type": "string",
+            "example": "2027-01-02T14:30:00"
+          },
+          "hasta": {
+            "type": "string",
+            "example": "2027-01-02T14:30:00"
+          },
+          "dias": {
+            "type": "string",
+            "maxLength": 25
+          },
+          "nota": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "aprobacion": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "residenteId",
+          "visitante",
+          "tipo"
+        ]
+      },
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "patente": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "espacioId": {
+            "type": "integer"
+          }
+        }
+      },
+      "Reason": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "motivo"
+        ]
+      },
+      "Space": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "maxLength": 30
+          }
+        },
+        "required": [
+          "codigo"
+        ]
+      },
+      "Vehicle": {
+        "type": "object",
+        "properties": {
+          "residenteId": {
+            "type": "integer"
+          },
+          "patente": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "marca": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "modelo": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "residenteId",
+          "patente"
+        ]
+      },
+      "Extension": {
+        "type": "object",
+        "properties": {
+          "minutos": {
+            "type": "integer"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "minutos",
+          "motivo"
+        ]
+      },
+      "Recepcion": {
+        "type": "object",
+        "properties": {
+          "unidadId": {
+            "type": "integer"
+          },
+          "residenteId": {
+            "type": "integer"
+          },
+          "empresa": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "observaciones": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "unidadId",
+          "residenteId",
+          "empresa"
+        ]
+      },
+      "Retiro": {
+        "type": "object",
+        "properties": {
+          "retiradoPor": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "retiradoPor"
+        ]
+      },
+      "Motivo": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "motivo"
+        ]
+      },
+      "NuevaSolicitud": {
+        "type": "object",
+        "properties": {
+          "unidadId": {
+            "type": "integer"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "Solicitud",
+              "Reclamo"
+            ]
+          },
+          "categoria": {
+            "type": "string",
+            "enum": [
+              "Ruido",
+              "Limpieza",
+              "Ascensor",
+              "Seguridad",
+              "Estacionamiento",
+              "Espacios comunes",
+              "Mantención",
+              "Otro"
+            ]
+          },
+          "titulo": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 3000
+          }
+        },
+        "required": [
+          "unidadId",
+          "tipo",
+          "categoria",
+          "titulo",
+          "descripcion"
+        ]
+      },
+      "NuevoIncidente": {
+        "type": "object",
+        "properties": {
+          "unidadId": {
+            "type": "integer"
+          },
+          "fecha": {
+            "type": "string",
+            "example": "2027-01-02T14:30:00"
+          },
+          "turno": {
+            "type": "string",
+            "enum": [
+              "Mañana",
+              "Tarde",
+              "Noche"
+            ]
+          },
+          "categoria": {
+            "type": "string",
+            "enum": [
+              "Seguridad",
+              "Daños",
+              "Ruido",
+              "Vehículos",
+              "Objetos perdidos",
+              "Otro"
+            ]
+          },
+          "prioridad": {
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 3000
+          }
+        },
+        "required": [
+          "turno",
+          "categoria",
+          "prioridad",
+          "titulo",
+          "descripcion"
+        ]
+      },
+      "Respuesta": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "Pendiente",
+              "En revisión",
+              "En proceso",
+              "Resuelto",
+              "Rechazado",
+              "Cerrado"
+            ]
+          },
+          "prioridad": {
+            "type": "string"
+          },
+          "comentario": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "estado",
+          "prioridad",
+          "comentario"
+        ]
+      },
+      "Comentario": {
+        "type": "object",
+        "properties": {
+          "comentario": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "comentario"
+        ]
+      },
+      "Seguimiento": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "Abierto",
+              "En seguimiento",
+              "Cerrado"
+            ]
+          },
+          "prioridad": {
+            "type": "string"
+          },
+          "comentario": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "estado",
+          "prioridad",
+          "comentario"
+        ]
+      },
+      "Aviso": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "mensaje": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "destino": {
+            "type": "string",
+            "enum": [
+              "Todo el edificio",
+              "Torre",
+              "Departamentos"
+            ]
+          },
+          "torreId": {
+            "type": "integer"
+          },
+          "unidades": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 500
+          },
+          "importante": {
+            "type": "boolean"
+          },
+          "fecha": {
+            "type": "string",
+            "example": "2027-01-02T14:30:00"
+          },
+          "vence": {
+            "type": "string",
+            "example": "2027-01-02T14:30:00"
+          }
+        },
+        "required": [
+          "titulo",
+          "mensaje",
+          "destino",
+          "importante"
+        ]
+      },
+      "RetiroComunicado": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "motivo"
+        ]
+      }
+    }
+  },
+  "paths": {
+    "/salud": {
+      "get": {
+        "tags": [
+          "salud"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/edificios": {
+      "get": {
+        "tags": [
+          "edificios"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "edificios"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewBuilding"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/edificios/{id}/licencia": {
+      "post": {
+        "tags": [
+          "edificios"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/License"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ajustes": {
+      "get": {
+        "tags": [
+          "ajustes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/ajustes/{id}/editar": {
+      "post": {
+        "tags": [
+          "ajustes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rules"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/torres": {
+      "get": {
+        "tags": [
+          "torres"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "torres"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tower"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/torres/{id}/editar": {
+      "post": {
+        "tags": [
+          "torres"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tower"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/unidades": {
+      "get": {
+        "tags": [
+          "unidades"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "unidades"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Unit"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/unidades/{id}/estado": {
+      "post": {
+        "tags": [
+          "unidades"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Status"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/csrf": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/contexto": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Select"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ]
+      }
+    },
+    "/auth/recuperar": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Recover"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/restablecer": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reset"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/residentes": {
+      "get": {
+        "tags": [
+          "residentes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "residentes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Resident"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/residentes/{id}/editar": {
+      "post": {
+        "tags": [
+          "residentes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Permission"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/residentes/{id}/terminar": {
+      "post": {
+        "tags": [
+          "residentes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ]
+      }
+    },
+    "/personal": {
+      "get": {
+        "tags": [
+          "personal"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "personal"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Staff"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/personal/{id}/estado": {
+      "post": {
+        "tags": [
+          "personal"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Status"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/perfil": {
+      "get": {
+        "tags": [
+          "perfil"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/perfil/{id}/telefono": {
+      "post": {
+        "tags": [
+          "perfil"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Contact"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/perfil/{id}/clave": {
+      "post": {
+        "tags": [
+          "perfil"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Password"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/avisos": {
+      "get": {
+        "tags": [
+          "avisos"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/avisos/{id}/leer": {
+      "post": {
+        "tags": [
+          "avisos"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ]
+      }
+    },
+    "/auditoria": {
+      "get": {
+        "tags": [
+          "auditoria"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/visitas": {
+      "get": {
+        "tags": [
+          "visitas"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "visitas"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pass"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/visitas/{id}/ingresar": {
+      "post": {
+        "tags": [
+          "visitas"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entry"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/visitas/{id}/revocar": {
+      "post": {
+        "tags": [
+          "visitas"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ]
+      }
+    },
+    "/visitas/{id}/rechazar": {
+      "post": {
+        "tags": [
+          "visitas"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/espacios": {
+      "get": {
+        "tags": [
+          "espacios"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "espacios"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Space"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/espacios/{id}/activar": {
+      "post": {
+        "tags": [
+          "espacios"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ]
+      }
+    },
+    "/espacios/{id}/desactivar": {
+      "post": {
+        "tags": [
+          "espacios"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ]
+      }
+    },
+    "/vehiculos": {
+      "get": {
+        "tags": [
+          "vehiculos"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "vehiculos"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Vehicle"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vehiculos/{id}/retirar": {
+      "post": {
+        "tags": [
+          "vehiculos"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ]
+      }
+    },
+    "/ingresos": {
+      "get": {
+        "tags": [
+          "ingresos"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/ingresos/{id}/salir": {
+      "post": {
+        "tags": [
+          "ingresos"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ]
+      }
+    },
+    "/ingresos/{id}/ampliar": {
+      "post": {
+        "tags": [
+          "ingresos"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Extension"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encomiendas": {
+      "get": {
+        "tags": [
+          "encomiendas"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "encomiendas"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Recepcion"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encomiendas/{id}/retirar": {
+      "post": {
+        "tags": [
+          "encomiendas"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Retiro"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encomiendas/{id}/devolver": {
+      "post": {
+        "tags": [
+          "encomiendas"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Motivo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encomiendas/{id}/cancelar": {
+      "post": {
+        "tags": [
+          "encomiendas"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Motivo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/solicitudes": {
+      "get": {
+        "tags": [
+          "solicitudes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "solicitudes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuevaSolicitud"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/incidentes": {
+      "get": {
+        "tags": [
+          "incidentes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "incidentes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuevoIncidente"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/solicitudes/{id}/responder": {
+      "post": {
+        "tags": [
+          "solicitudes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Respuesta"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/solicitudes/{id}/comentar": {
+      "post": {
+        "tags": [
+          "solicitudes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Comentario"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/solicitudes/{id}/reabrir": {
+      "post": {
+        "tags": [
+          "solicitudes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Comentario"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/incidentes/{id}/seguimiento": {
+      "post": {
+        "tags": [
+          "incidentes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Seguimiento"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/incidentes/{id}/reabrir": {
+      "post": {
+        "tags": [
+          "incidentes"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Comentario"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comunicados": {
+      "get": {
+        "tags": [
+          "comunicados"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Lista"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "comunicados"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Aviso"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comunicados/{id}/retirar": {
+      "post": {
+        "tags": [
+          "comunicados"
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "CSRF": [],
+            "Sesion": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetiroComunicado"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
